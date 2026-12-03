@@ -1,62 +1,32 @@
-# FastAPI Rate Limiting Task
+# FastAPI Sliding-Window Rate Limiter
 
-This repository contains a technical task for evaluating a Python developer with FastAPI experience (mid-level and above).
-
-## Task Description
-
-Implement a minimal FastAPI application that applies rate limiting to incoming requests.
+A FastAPI exercise implementing per-client-IP request throttling on a ping endpoint.
 
 ## Requirements
 
-Create a FastAPI application with a single endpoint:
+Python 3, fastapi, uvicorn; pytest and httpx for tests.
 
-GET /ping
+## Getting started
 
-The endpoint should return a simple JSON response, for example:
+```bash
+git clone https://github.com/MisaghMomeniB/fnc-task-ps.git
+cd fnc-task-ps
+pip install fastapi uvicorn pytest httpx
+uvicorn task.main:app --reload
+```
 
-{"message": "pong"}
+## Features and usage
 
-## Rate Limiting Rules
+GET /ping returns {"message":"pong"}. Up to five requests per IP are permitted in a rolling ten-second window; further requests return HTTP 429 with detail Rate limit exceeded. Try curl http://127.0.0.1:8000/ping repeatedly. Run python -m pytest task/tests for the included tests.
 
-- Each client IP is allowed a maximum of 5 requests within a 10-second window.
-- If the rate limit is exceeded, the API must respond with:
-  - HTTP status code 429 (Too Many Requests)
-  - A clear and meaningful error message.
+## Project structure
 
-## Technical Constraints
+task/main.py — application; task/core/config.py — limit and window; task/middlewares/rate_limiter.py — middleware; task/services/rate_limit_service.py — locked deque storage; task/routes/ping.py — endpoint.
 
-- Use FastAPI.
-- Do not use third-party rate limiting libraries.
-- Rate limiting data may be stored in memory.
-- The implementation must be thread-safe.
-- Rate limiting logic must be implemented as a dependency or middleware.
-- Do not implement the rate limiting logic directly inside the endpoint.
+## Limitations and development notes
 
-## Optional (Bonus Points)
+State is local to one process and disappears on restart. Multiple workers do not share limits. Behind a proxy, client IP handling must be configured securely. Idle IP entries are not globally evicted; consider a shared store and bounded retention for production.
 
-- Proper use of async/await.
-- Make the rate limit and time window configurable.
-- Add a simple automated test demonstrating the rate limiting behavior.
-- Correct handling of race conditions.
-- Clean project structure and naming.
+## Contributing
 
-## What Is Being Evaluated
-
-- Understanding of concurrency and thread safety in Python.
-- Knowledge of FastAPI middleware and dependency injection.
-- Code clarity and readability.
-- Handling of edge cases such as window reset and concurrent requests.
-- Avoiding unnecessary over-engineering.
-
-## Instructions for Candidates
-
-1. Fork this repository.
-2. Implement the solution in your fork.
-3. Include clear instructions on how to run the application.
-4. If you make any design decisions, briefly explain them in the README or code comments.
-5. Commit your changes and share the repository link.
-
-## Follow-up Question (Interview Discussion)
-
-How would you redesign this rate limiter if the application were deployed across multiple instances?
-
+Report issues with reproducible steps and submit focused pull requests describing the change and validation performed. Respect existing project licenses and attribution.
